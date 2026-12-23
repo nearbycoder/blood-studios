@@ -1,10 +1,37 @@
 import { z } from 'zod'
-import { camera, color, projectSchema } from './validate'
+import { briefSchema, camera, color, projectSchema } from './validate'
 import { operations } from './commands'
 
 export const liveControls = z
   .object({
     mode: z.enum(['Storyboard', 'Advanced']).optional(),
+    prompting: z.enum(['New short', 'Edit scene']).optional(),
+    promptTarget: z.enum(['Short', 'Object']).optional(),
+    brief: briefSchema
+      .partial()
+      .extend({ prompt: z.string().max(4200).optional() })
+      .strict()
+      .optional(),
+    revisionPrompt: z.string().max(850).optional(),
+    objectPrompt: z.string().max(800).optional(),
+    onlyScene: z.boolean().optional(),
+    model: z.boolean().optional(),
+    modal: z
+      .enum([
+        'Projects',
+        'New',
+        'Generate',
+        'Asset',
+        'Export',
+        'Settings',
+        'Shortcuts',
+        'History',
+        'Add',
+        'About',
+        'Agents',
+      ])
+      .nullable()
+      .optional(),
     pane: z
       .enum([
         'Object',
@@ -72,6 +99,13 @@ export const liveRequest = z.discriminatedUnion('action', [
   z.object({ action: z.literal('state') }),
   z.object({ action: z.literal('read') }),
   z.object({ action: z.literal('frame') }),
+  z.object({
+    action: z.literal('watch'),
+    exportName: z
+      .string()
+      .regex(/^[a-z0-9][-a-z0-9]{0,119}$/)
+      .optional(),
+  }),
   z.object({ action: z.literal('undo') }),
   z.object({ action: z.literal('redo') }),
   z.object({ action: z.literal('save') }),

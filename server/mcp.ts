@@ -476,16 +476,25 @@ tool(
 )
 tool(
   'studio_live',
-  'Operate the open studio. Read the current UI state, switch between Storyboard and Advanced, select a joint, seek and play, change tool and viewport toggles, record camera positions, undo, redo, save, or capture just the current stage.',
+  'Operate the open studio. Draft a prompt, open a dialog, choose Storyboard or Advanced, select a joint, seek, play, record cameras, change settings, undo, save, capture the stage, or show a completed MP4 with its download button.',
   {
     editor,
-    action: z.enum(['state', 'controls', 'undo', 'redo', 'save', 'frame', 'open', 'snapshot']),
+    action: z.enum(['state', 'controls', 'undo', 'redo', 'save', 'frame', 'open', 'snapshot', 'watch']),
+    exportName: z
+      .string()
+      .regex(/^[a-z0-9][-a-z0-9]{0,119}$/)
+      .optional()
+      .describe(
+        'For watch, use exportName from studio_exports or a finished job. Default is the latest video for this project.',
+      ),
     controls: liveControls.optional(),
     projectId: z.string().optional(),
     revision: rev,
   },
   async (a) => {
     switch (a.action) {
+      case 'watch':
+        return live({ action: a.action, exportName: a.exportName }, a.editor)
       case 'controls':
         return live({ action: a.action, controls: a.controls ?? {} }, a.editor)
       case 'frame': {
@@ -520,11 +529,13 @@ tool(
 tool(
   'studio_exports',
   'List recent video and rig exports with local paths and launcher-relative watch and download links.',
-  {},
-  () => {
+  { projectId: z.string().max(80).optional(), limit: z.number().int().min(1).max(200).optional() },
+  ({ projectId, limit }) => {
     return recentExports()
-      .slice(0, 24)
+      .filter((entry) => !projectId || entry.projectId === projectId)
+      .slice(0, limit ?? 24)
       .map((item) => ({
+        exportName: item.name,
         updated: item.time,
         title: item.title,
         id: item.projectId,

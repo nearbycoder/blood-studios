@@ -1,4 +1,5 @@
 import { activeSet } from '../core/edit'
+import { visualWidth } from '../core/director'
 import { Matrix4, OrthographicCamera, PerspectiveCamera, Vector3 } from 'three'
 import { type Project, type Camera, looks, random, locate } from '../core/types'
 import { Rig } from '../core/engine'
@@ -374,6 +375,29 @@ export class Renderer {
       g.uniform3f(get('fogColor'), ...sky[1])
       g.uniform3f(get('lighting'), energy, ambient, haze)
       g.uniform1i(get('mode'), mode)
+      if (mode === 1 && !options.pick) {
+        let contacts = 0
+        for (const actor of p.actors) {
+          if (contacts === 12) break
+          if (actor.kind === 'world' || actor.kind === 'art' || actor.parent) continue
+          const offset = (this.scene.lookup.get(actor.id)! + 1) * 16
+          const world = this.rig.world
+          const width =
+            visualWidth(actor.kind) * Math.hypot(world[offset], world[offset + 1], world[offset + 2])
+          const height = world[offset + 13]
+          if (width < 0.005 || height > 2.2 || height < -0.4) continue
+          const radius = Math.min(0.91, 0.43 * width) / (1 + Math.max(0, height) * 0.29)
+          g.uniform4f(
+            get('contact[' + contacts + ']'),
+            world[offset + 12],
+            0.007,
+            radius,
+            Math.max(0.08, 1 - Math.abs(height) * 0.58),
+          )
+          contacts++
+        }
+        g.uniform1i(get('contactCount'), contacts)
+      }
       g.uniform1i(get('style'), looks.indexOf(shot.look ?? p.look))
       g.uniform1i(get('pick'), options.pick || 0)
       g.uniform1i(get('selected'), options.selected ? (this.scene.lookup.get(options.selected) ?? -1) + 1 : 0)
@@ -413,7 +437,15 @@ export class Renderer {
     g.uniform3f(
       get('skyInfo'),
       -c[4] * DEG,
-      options.transparent ? -1 : ['Space', 'Moon'].includes(set) ? 1 : 0,
+      options.transparent
+        ? -1
+        : ['Space', 'Moon'].includes(set)
+          ? 1
+          : set === 'Sunset'
+            ? p.actors.some((a) => a.kind === 'sun' && !a.hidden && !shot.hidden.includes(a.id))
+              ? 3
+              : 2
+            : 0,
       c[3],
     )
     g.uniform1f(get('time'), t)

@@ -12,13 +12,21 @@ export function world(b: Builder, env = b.p.set) {
     studio = env === 'Studio'
   const hillColors = night
     ? ['#625e81', '#897e91', '#bcb1c8']
-    : ice
-      ? ['#8fb7cf', '#c3deea', '#e6f5fc']
-      : dune
-        ? ['#cb6f46', '#eb9754', '#ffd282']
-        : water
-          ? ['#157ea5', '#58bbbc', '#b4f9cf']
-          : ['#34786b', '#68a464', '#97b84b']
+    : city
+      ? ['#4e557c', '#6985ae', '#9074a6']
+      : env === 'Forest'
+        ? ['#144456', '#21645c', '#397357']
+        : env === 'Field'
+          ? ['#618675', '#a6b762', '#dfb546']
+          : env === 'Sunset'
+            ? ['#704c82', '#ad607f', '#e98d57']
+            : ice
+              ? ['#8fb7cf', '#c3deea', '#e6f5fc']
+              : dune
+                ? ['#cb6f46', '#eb9754', '#ffd282']
+                : water
+                  ? ['#157ea5', '#58bbbc', '#b4f9cf']
+                  : ['#34786b', '#68a464', '#97b84b']
   const land = hillColors.map((col, i) => b.mat('Hills ' + (i + 1), col, 'Speckles', 0.92))
   const soil = night
     ? '#ac9e9a'
@@ -27,14 +35,18 @@ export function world(b: Builder, env = b.p.set) {
       : dune
         ? '#ebaa59'
         : city
-          ? '#767793'
+          ? '#7c839f'
           : studio
             ? '#b6bfcb'
             : inside
               ? '#955334'
               : water
                 ? '#2da4bc'
-                : '#9ab844'
+                : env === 'Field'
+                  ? '#d6b74b'
+                  : env === 'Forest'
+                    ? '#648e45'
+                    : '#9ab844'
   const grass = b.mat(
     'Ground',
     soil,
@@ -77,9 +89,19 @@ export function world(b: Builder, env = b.p.set) {
         h = 1.2 + rand() * 5
       b.bone('Building ' + (i + 1), b.root, poses(x, 0, z))
       b.box(land[i % 3], [0, h * 0.5, 0], [1.55, h, 1.63])
+      b.box(land[i % 3], [0, h + 0.12, 0], [0.73, 0.25, 0.65])
+      if (i % 3 === 1) {
+        b.tube(land[0], [0.15, h + 0.56, 0], 0.022, 0.055, 0.86)
+        b.ball(b.mat('Roof lights', '#ff6844', 'Light'), [0.15, h + 0.99, 0], 0.063)
+      }
       for (let j = 0; j < h - 0.5; j += 0.68)
         for (let k = -1; k <= 1; k++) {
-          b.box(b.mat('Glass', '#c2e2eb', 'Gloss'), [k * 0.391, 0.37 + j, 0.82], [0.266, 0.408, 0.058])
+          const light = (i * 7 + k + Math.floor(j * 3)) % 5 === 0
+          b.box(
+            light ? b.mat('Windows', '#ffe491', 'Light') : b.mat('Glass', '#afd6e5', 'Gloss'),
+            [k * 0.391, 0.37 + j, 0.82],
+            [0.266, 0.408, 0.058],
+          )
         }
     }
     return
@@ -92,12 +114,51 @@ export function world(b: Builder, env = b.p.set) {
     const y = (night ? 2.15 + rand() * 1.05 : 3 + rand() * 4) * (1.12 - Math.floor(i / 10) * 0.31)
     b.ball(land[Math.floor(i / 10)], [x, -1.17, z], [5.3 + rand() * 3.7, y, 4.9], undefined, 13)
   }
-  if (rural || ice) {
+  if (env === 'Field') {
+    const stems = b.mat('Wheat', '#c4852b', 'Grain'),
+      straw = b.mat('Grain heads', '#ffe49b', 'Woven')
+    for (let row = 0; row < 3; row++) {
+      b.bone('Wheat ' + (row + 1), b.root, poses(0, 0, -3.5 - 1.75 * row))
+      for (let i = 0; i < 105; i++) {
+        const x = i * 0.162 - 8.4,
+          h = 0.32 + row * 0.21 + rand() * 0.42,
+          z = -rand() * 0.97
+        b.tube(stems, [x, h / 2, z], 0.014, 0.023, h, undefined, 5)
+        b.ball(straw, [x, h, z], [0.074, 0.15, 0.049], [0, 0, -14 - rand() * 13], 6)
+      }
+    }
+    b.bone('Pasture fence', b.root, poses(0, 0, -8))
+    const rail = b.mat('Fence timber', '#975027', 'Grain')
+    for (let i = -9; i <= 9; i++) b.box(rail, [i * 1.44, 0.765, 0], [0.16, 1.53, 0.16])
+    for (const h of [0.69, 1.27]) b.box(rail, [0, h, 0.03], [26, 0.12, 0.13])
+  } else if (rural || ice) {
     b.at(hills)
     for (let i = 0; i < 37; i++) {
       const x = rand() * 27 - 13,
         z = -6.8 - rand() * 5.2
-      pine(b, x, z, rand() * 1.17 + 0.48, 0.1)
+      pine(b, x, z, rand() * 1.17 + (env === 'Forest' ? 1.28 : 0.48), 0.1)
+    }
+    if (env === 'Orchard' && !b.p.actors.some((a) => a.kind === 'appleTree')) {
+      const bark = b.mat('Orchard bark', '#995733', 'Bark'),
+        fruit = b.mat('Fruit', '#e54530', 'Gloss')
+      const leaves = [b.mat('Canopy', '#79a947', 'Leaves'), b.mat('Spring leaves', '#97bc3d', 'Leaves')]
+      for (let i = -5; i <= 5; i++) {
+        b.bone('Orchard tree ' + (i + 6), b.root, poses(i * 2.83 + 0.52, 0.04, -4.6 - Math.cos(i) * 1.08))
+        b.tube(bark, [0, 0.82, 0], 0.098, 0.192, 1.64, undefined, 9)
+        for (const side of [-1, 1, 0]) {
+          const dx = side * 0.59,
+            y = side === 0 ? 2.22 : 1.81
+          b.ball(leaves[Number(!side)], [dx, y, 0], [0.784, 0.746, 0.622], undefined, 12)
+          for (let j = 0; j < 3; j++)
+            b.ball(
+              fruit,
+              [dx + (j - 1) * 0.338, y - 0.28 + 0.27 * Math.sin(i * 2 + j * 3 + side), 0.57],
+              0.126,
+              undefined,
+              9,
+            )
+        }
+      }
     }
     if (env === 'Forest')
       for (let i = 0; i < 12; i++)

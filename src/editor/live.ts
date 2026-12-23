@@ -1,7 +1,8 @@
 import { studio as e } from './session'
 import { applyOps } from '../core/commands'
 import { liveRequest, type LiveOptions, type LiveRequest } from '../core/live'
-import { type Project } from '../core/types'
+import { type Project, type ExportEntry } from '../core/types'
+import { json } from './jobs'
 
 let last: Project | undefined
 let revision = ''
@@ -20,6 +21,13 @@ function state() {
     shot: shot.name,
     duration: e.duration,
     mode: e.board ? 'Storyboard' : 'Advanced',
+    brief: e.brief,
+    prompting: e.prompting,
+    promptTarget: e.promptTarget,
+    revisionPrompt: e.revisionPrompt,
+    objectPrompt: e.objectPrompt,
+    onlyScene: e.onlyScene,
+    model: e.model,
     pane: e.inspector,
     panel: e.panel,
     workspace: e.workspace,
@@ -58,6 +66,8 @@ function state() {
 function controls(input: LiveOptions) {
   const {
     mode,
+    brief,
+    modal,
     pane,
     panel,
     workspace,
@@ -85,7 +95,8 @@ function controls(input: LiveOptions) {
   if (workspace) e.workspace = workspace
   if (muted !== undefined && muted !== e.muted) e.mute()
   if (speed !== undefined) e.rate(speed)
-  e.set(direct)
+  e.set(brief ? { ...direct, brief: { ...e.brief, ...brief } } : direct)
+  if (modal !== undefined) e.modal(modal ?? undefined)
   if (frameSelection) e.frame()
   if (recordCamera) e.recordCamera(recordCamera)
   if (playback !== undefined) e.play(playback)
@@ -108,6 +119,22 @@ async function execute(req: LiveRequest) {
     return { data: dest.toDataURL('image/png').split(',')[1], ...state() }
   }
   if (e.task) throw Error('The editor is running a job. Wait for it to finish before changing the project.')
+  if (req.action === 'watch') {
+    const entry = req.exportName
+      ? await json<ExportEntry>('/api/exports/' + encodeURIComponent(req.exportName))
+      : (await json<ExportEntry[]>('/api/exports?project=' + encodeURIComponent(e.p.id))).find(
+          (item) => item.report,
+        )
+    if (!entry?.report) throw Error('No matching video. Use studio_exports to choose a finished MP4.')
+    e.play(false)
+    e.set({ result: entry, popup: 'Files', mobile: undefined })
+    return {
+      ...state(),
+      exportName: entry.name,
+      watch: '/watch/' + entry.name,
+      download: '/download/' + entry.name,
+    }
+  }
   if (req.action === 'save') {
     await e.save()
     return state()

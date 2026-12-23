@@ -94,6 +94,29 @@ With the app running, pass `id: "live"` to tools that read or edit a project. If
 
 Use `action: "state"` to inspect the editor, `frame` to see its current stage, and `undo`, `redo`, `save` or `snapshot` as needed. A save writes to the browser's local project store. A snapshot makes a separate shared project. The `controls` schema includes playback, snapping, camera recording, drawing, materials, overlays, quality and output settings. Browser and operating system dialogs, such as choosing a local file in a picker, remain user interfaces. Agents send project data and get output paths directly.
 
+### Hand the film back to the viewer
+
+To show the latest video and its **Download MP4** button without replacing the user's current project, call `studio_live` with `{"action":"watch"}`. For an earlier video, use `studio_exports` to look up `exportName` and pass `{"action":"watch","exportName":"<value>"}`. The job result also contains this field. The response includes the local watch and download paths. To close a dialog, set `modal` to `null` in the controls.
+
+To prepare a new prompt for review without running it, pass the following to `studio_live`. The partial brief keeps all unspecified settings. You can use `prompting: "Edit scene"` and `revisionPrompt` to prepare a scene edit.
+
+```json
+{
+  "action": "controls",
+  "controls": {
+    "modal": null,
+    "mode": "Storyboard",
+    "prompting": "New short",
+    "brief": {
+      "prompt": "A tiny robot and a golden butterfly meet in a meadow at sunset.",
+      "medium": "2D",
+      "look": "Pastel",
+      "seconds": 25
+    }
+  }
+}
+```
+
 ## Tool reference
 
 | Tool | Purpose |
@@ -113,7 +136,7 @@ Use `action: "state"` to inspect the editor, `frame` to see its current stage, a
 | `studio_job` | Inspect progress or request cancellation with `cancel:true`. |
 | `studio_live` | Operate a local editor and capture its stage. |
 | `studio_copy` | Branch the current or historical project. |
-| `studio_exports` | Find prior outputs, file paths and player links. |
+| `studio_exports` | Find prior outputs, file paths and player links. Optionally filter by `projectId` and set a `limit` of 1–200. |
 
 For long operations, prefer `wait:false`. Use the absolute file paths in `result.files` to give the user the finished video. With a server running, prepend its local origin to the returned `watch` and `download` paths. JSON export returns a direct `path`. Audio export returns `result.audio.wav` and `result.audio.timings`. Sending a film to a service or publishing it is a separate action.
 

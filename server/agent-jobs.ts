@@ -114,6 +114,7 @@ function summarize(result: RecordResult) {
     files: paths,
     project: saved,
     audio: sound,
+    exportName: name,
     watch: result.report && name ? '/watch/' + name : undefined,
     download: name ? '/download/' + name : undefined,
   }

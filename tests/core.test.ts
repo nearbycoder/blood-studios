@@ -27,7 +27,9 @@ import { checked } from '../server/check'
 import { proceduralModel } from '../server/assemble'
 import { defaultBrief } from '../src/core/director'
 import { buildFilm, type Plan } from '../server/staging'
-import { resolveCast, stockActor, settingFor, nextSetting } from '../server/cast'
+import { resolveCast, stockActor, settingFor, nextSetting, onScreenChange } from '../server/cast'
+import { cameraFor } from '../src/graphics/render'
+import { stride } from '../src/graphics/builder'
 import { revise } from '../server/revise'
 import { scriptLines, alignShots } from '../server/director'
 import { audioKey, chooseVoice, groups, cueAt, textTrack } from '../src/core/sound'
@@ -386,6 +388,87 @@ test('separate named models retain requested materials and off-catalog subjects'
   assert.deepEqual(blue.finishHint, { color: '#367ae0', texture: 'Metal' })
   assert.notEqual(red.id, blue.id)
   assert.equal(settingFor(prompt), 'Library')
+})
+test('moving wings remain inside a portrait close-up in both camera projections', () => {
+  for (const medium of ['2D', '3D'] as const) {
+    const a = stockActor({ kind: 'butterfly', label: 'Golden butterfly', appearance: 'golden' })
+    const p = buildFilm(
+      { ...defaultBrief, medium, seconds: 6 },
+      {
+        title: 'In flight',
+        set: 'Sunset',
+        score: 'Wonder',
+        voice: 'auto',
+        cast: [a],
+        beats: [{ focus: 0, action: 'Float', lens: 'close', text: 'The butterfly flies.' }],
+      },
+    )
+    const { scene } = checked(p)
+    const rig = new Rig(scene.joints, p)
+    const vertices = scene.vertexData
+    const wing = scene.lookup.get(a.id + '/Wing 1')!
+    const other = scene.lookup.get(a.id + '/Wing -1')!
+    const cloud = new Vector3()
+    let widest = 0,
+      highest = 0,
+      sweep = 0
+    const indices: number[] = []
+    for (let k = 0; k < vertices.length; k += stride)
+      if (scene.joints[vertices[k + 6] - 1].owner === a.id) indices.push(k)
+    for (let f = 0; f < 144; f += 4) {
+      const c = rig.sample(f / 24)
+      const camera = cameraFor(c, 9 / 16, medium === '2D')
+      near(rig.local[wing * 9 + 4], -rig.local[other * 9 + 4])
+      sweep = Math.max(sweep, rig.local[wing * 9 + 4])
+      const world = scene.joints.map((_, i) => new Matrix4().fromArray(rig.world, (i + 1) * 16))
+      for (const k of indices) {
+        cloud
+          .fromArray(vertices, k)
+          .applyMatrix4(world[vertices[k + 6] - 1])
+          .project(camera)
+        widest = Math.max(widest, Math.abs(cloud.x))
+        highest = Math.max(highest, Math.abs(cloud.y))
+      }
+    }
+    assert.ok(sweep > 48, 'the wing should open and fold')
+    assert.ok(widest > 0.62 && widest < 0.99, medium + ' horizontal extrema ' + widest)
+    assert.ok(highest < 0.98, medium + ' vertical extrema ' + highest)
+  }
+})
+test('narrated reveals add a rig only at the relevant cut and animate both sides of a change', () => {
+  assert.equal(onScreenChange('The fox did not find the lost coin.', 'Forest'), undefined)
+  assert.equal(onScreenChange('He held his breath beside the tree.', 'Forest'), undefined)
+  assert.equal(onScreenChange('She found a silver coin near the well.', 'Forest')?.kind, 'coin')
+  const brief = { ...defaultBrief, prompt: 'A mint green robot walks across the meadow.', seconds: 12 }
+  const cast = resolveCast(brief, ['mint green robot|robot'], brief.prompt)
+  const beats = alignShots(
+    [
+      { focus: 0, action: 'Walk', lens: 'wide', text: 'A robot walks across the meadow.' },
+      { focus: 0, action: 'Pop in', lens: 'close', text: 'Then the robot turns into a golden flower.' },
+    ],
+    cast,
+    'Field',
+  )
+  assert.equal(cast.length, 2)
+  const p = buildFilm(brief, {
+    title: 'In bloom',
+    set: 'Field',
+    score: 'Meadow',
+    voice: 'amelia',
+    cast: cast.map(stockActor),
+    beats,
+  })
+  const [robot, flower] = p.actors
+  assert.equal(robot.finishHint?.color, '#76dcb7')
+  assert.equal(flower.kind, 'flower')
+  assert.ok(p.shots[0].hidden.includes(flower.id))
+  assert.ok(!p.shots[1].hidden.includes(flower.id))
+  const { scene } = checked(p)
+  const rig = new Rig(scene.joints, p)
+  const width = (id: string, t: number) => rig.keyPose(scene.lookup.get(id)!, t)[6]
+  assert.ok(width(robot.id, 7) > 0.2 && width(flower.id, 7) < 0.001)
+  assert.ok(width(robot.id, 11.99) < 0.001 && width(flower.id, 11.99) > 0.2)
+  assert.ok(p.tracks[flower.id].every((k) => k.time * brief.fps === Math.round(k.time * brief.fps)))
 })
 test('movement between places and size adjectives carry through the shot list', () => {
   const blue = stockActor({ label: 'Blue robot', kind: 'robot', appearance: 'blue' })

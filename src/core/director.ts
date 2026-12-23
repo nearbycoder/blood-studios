@@ -190,6 +190,11 @@ export function trajectory(t: string, kind: Kind): Motion {
   return air.includes(kind) ? 'Float' : 'Idle'
 }
 export const paints: Record<string, string> = {
+  mint: '#76dcb7',
+  'sky blue': '#83caff',
+  'forest green': '#257353',
+  'rose gold': '#db9577',
+  'navy blue': '#1e3354',
   red: '#d54330',
   orange: '#ef7821',
   green: '#50a765',

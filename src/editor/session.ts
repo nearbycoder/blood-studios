@@ -69,7 +69,6 @@ export type Popup =
   | 'Add'
   | 'About'
   | 'Agents'
-  | 'Review'
 export type Workspace = 'Timeline' | 'Script'
 export type Update = (p: Project) => void
 export type Draft = { actor: Actor; shot: Shot; project: Project }

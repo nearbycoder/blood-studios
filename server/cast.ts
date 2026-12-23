@@ -177,6 +177,39 @@ export function matches(item: Casting, text: string) {
   if (item.kind === 'custom') return meaningful(item.label).some((t) => occurs(t, text))
   return pattern(item.kind).test(text)
 }
+
+// A draft can introduce a concrete prop in the middle of the story. Require
+// a visible action, so references to the Moon, sunlight, or a figure of speech
+// do not populate unrelated shots. Handle literal transformations separately.
+export function onScreenChange(text: string, set: SetName) {
+  const trigger =
+    /\b(?:(?:turns?|turned|transform(?:s|ed)?|changes?|changed|morphs?|morphed|unfolds?|unfolded)\s+into|became|becomes?|(?:its|his|her|the) body (?:is|was)|(?:finds?|found|discovers?|discovered|reveals?|revealed|uncover(?:s|ed)?|holds?|held|carried|carries|picked up|picks up|opens?|opened|catches|caught|drops?|dropped|lifts?|lifted|hands?|handed|draws?|drew|grows?|grew))\s+/i.exec(
+      text,
+    )
+  if (!trigger || /\b(?:never|not|didn't|doesn't|couldn't|can't|no)\s*$/i.test(text.slice(0, trigger.index)))
+    return
+  const change = /\b(into|became|becomes?|body)\b/i.test(trigger[0])
+  const rest = text
+    .slice(trigger.index + trigger[0].length)
+    .split(
+      /[.!?;:]|\b(?:beside|under|without|above|behind|like|toward|through|in|on|at|from|by|into|near)\b/i,
+    )[0]
+  const hit = catalog
+    .flatMap((kind) => {
+      const item = pattern(kind).exec(rest)
+      return item && !omit(kind, set, rest) ? [{ kind, index: item.index, length: item[0].length }] : []
+    })
+    .sort((a, b) => a.index - b.index || b.length - a.length)[0]
+  if (!hit || words(rest.slice(0, hit.index)).length > 5) return
+  const appearance = form(rest.slice(0, hit.index + hit.length))
+  return {
+    kind: hit.kind,
+    appearance,
+    change,
+    before: text.slice(0, trigger.index),
+    fraction: (trigger.index + trigger[0].length + hit.index) / text.length,
+  }
+}
 export function stockActor(item: Casting) {
   const a = createAsset(item.kind, item.appearance)
   a.motion = air.includes(a.kind) ? 'Float' : 'Idle'

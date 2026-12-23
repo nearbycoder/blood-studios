@@ -2,7 +2,7 @@ import { assemble, placements, proceduralModel } from './assemble'
 import { spawnSync } from 'node:child_process'
 import { type Brief, actors, air, byTopic, trajectory } from '../src/core/director'
 import { type Plan, type Beat, buildFilm } from './staging'
-import { catalog, matches, resolveCast, settingFor, stockActor, type Casting } from './cast'
+import { catalog, matches, onScreenChange, resolveCast, settingFor, stockActor, type Casting } from './cast'
 import { newLayer } from '../src/graphics/art'
 import { parseProject } from '../src/core/validate'
 import { type Actor, type Motion, type SetName, clamp, shapes, sets, scores } from '../src/core/types'
@@ -275,15 +275,37 @@ function simplePlan(b: Brief, lines: string[], subjects: Casting[]) {
     beats,
   }
 }
-export function alignShots(beats: Beat[], cast: Casting[]) {
+export function alignShots(beats: Beat[], cast: Casting[], set: SetName = 'Studio') {
   const used = new Set<string>()
+  const initialSize = cast.length
   for (const [i, b] of beats.entries()) {
+    const reveal = onScreenChange(b.text, set)
+    if (reveal && cast.length < 10 && !cast.some((a) => a.kind === reveal.kind)) {
+      cast.push({
+        kind: reveal.kind,
+        label: reveal.appearance[0].toUpperCase() + reveal.appearance.slice(1),
+        appearance: reveal.appearance,
+      })
+    }
     const direct = cast.flatMap((a, j) => (matches(a, b.text) ? [j] : []))
     if (direct.length && !direct.includes(b.focus)) b.focus = direct[0]
     if (direct.some((j) => j !== b.focus)) b.partner = direct.find((j) => j !== b.focus)
     if (b.partner === b.focus || b.partner === -1) b.partner = undefined
-    if (b.partner === undefined && cast.length === 2 && i % 3 !== 2 && b.lens !== 'close')
+    if (b.partner === undefined && initialSize === 2 && b.focus < 2 && i % 3 !== 2 && b.lens !== 'close')
       b.partner = 1 - b.focus
+    if (reveal) {
+      const target = cast.findIndex((a) => a.kind === reveal.kind)
+      const lead = cast.findIndex((a, j) => j !== target && matches(a, reveal.before))
+      const source = lead >= 0 ? lead : beats[i - 1]?.focus
+      if (target >= 0 && source !== undefined && source !== target) {
+        b.focus = source
+        b.partner = target
+        if (reveal.change) {
+          b.changeAt = clamp(reveal.fraction, 0.28, 0.78)
+          b.action = 'Idle'
+        } else if (b.lens === 'close') b.lens = 'pull'
+      }
+    }
     const k = cast[b.focus].kind
     if (!actors.includes(k) && ['Wave', 'Explain', 'Walk', 'Nod', 'Look up', 'Look down'].includes(b.action))
       b.action = air.includes(k) ? 'Float' : 'Sway'
@@ -364,7 +386,7 @@ export function writeProject(b: Brief, update: Update) {
   plan.set = settingFor(b.prompt, plan.set)
   if (plan.set === 'Orchard' && !/orchard|apples?|trees?|garden|farm/i.test(b.prompt))
     plan.set = subjects.some((a) => a.kind === 'rocket') ? 'City' : byTopic(b.prompt)
-  alignShots(plan.beats, subjects)
+  alignShots(plan.beats, subjects, plan.set)
   const cast = subjects.map((item, i) => {
     if (item.kind === 'custom') {
       update(0.64 + (0.25 * i) / subjects.length, 'Modeling ' + item.label)

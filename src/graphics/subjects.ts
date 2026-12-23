@@ -147,9 +147,86 @@ export function propSpace(b: Builder, a: Actor) {
       b.ring(i % 2 ? brass : ice, identity, 1.04 + i * 0.112, 0.045, undefined, undefined, 64)
   }
 }
+// Forewings and hindwings share a hinge on each side of the thorax. The
+// markings are local to the wing, so they follow every flap in 2D and 3D.
+function butterfly(b: Builder) {
+  const ink = b.mat('Ink', '#201f35', 'Gloss', 0.38),
+    body = b.mat('Body', '#302746', 'Felt'),
+    tips = b.mat('Tips', '#f5752e', 'Felt'),
+    gold = b.mat('Gold', '#ffc553', 'Smooth'),
+    cream = b.mat('Cream', '#fff3cf', 'Smooth'),
+    light = b.mat('Catchlight', '#fffcf3', 'Light'),
+    band = b.mat('Bands', '#72527d', 'Felt')
+  const root = b.bone('Body', b.root, p(0, 0.805, 0), 2)
+  b.ball(body, [0, -0.183, 0], [0.073, 0.291, 0.071])
+  for (let i = 0; i < 4; i++) {
+    b.ball(band, [0, -0.16 - i * 0.064, 0.002], [0.075 - i * 0.004, 0.022, 0.073 - i * 0.004])
+  }
+  b.ball(body, [0, 0.052, 0.035], [0.105, 0.187, 0.102])
+  const head = b.bone('Head', root, p(0, 0.244, 0.096), 3)
+  b.ball(body, identity, [0.185, 0.17, 0.16], identity, 24)
+  b.line(
+    ink,
+    [
+      [-0.039, -0.032, 0.154],
+      [0, -0.054, 0.157],
+      [0.039, -0.032, 0.154],
+    ],
+    0.009,
+  )
+  for (const s of [-1, 1]) {
+    const eye = b.bone('Eye ' + s, head, p(s * 0.079, 0.019, 0.133), 5, s)
+    b.at(eye).ball(cream, identity, [0.058, 0.07, 0.034])
+    b.ball(ink, [s * 0.003, -0.005, 0.015], [0.045, 0.057, 0.036])
+    b.ball(light, [-0.013, 0.017, 0.048], 0.014, identity, 10)
+    b.at(head).line(
+      ink,
+      [
+        [s * 0.066, 0.127, 0.009],
+        [s * 0.111, 0.267, 0],
+        [s * 0.211, 0.344, -0.01],
+        [s * 0.241, 0.338, 0],
+      ],
+      0.013,
+    )
+    b.ball(body, [s * 0.241, 0.338, 0], 0.033)
+    b.bone('Wing ' + s, root, p(s * 0.052, 0.016, -0.027), 28, s)
+    // Dark edges around two broad lobes, a lighter center and eye spots.
+    b.ball(ink, [s * 0.378, -0.235, -0.014], [0.351, 0.492, 0.059], [0, 0, s * 42], 28)
+    b.ball(tips, [s * 0.365, -0.218, 0.001], [0.301, 0.433, 0.06], [0, 0, s * 42], 26)
+    b.ball(gold, [s * 0.337, -0.236, 0.016], [0.231, 0.348, 0.051], [0, 0, s * 42])
+    b.ball(ink, [s * 0.535, -0.36, 0.055], [0.121, 0.111, 0.025])
+    b.ball(cream, [s * 0.539, -0.353, 0.066], [0.079, 0.074, 0.02])
+    b.ball(body, [s * 0.558, -0.339, 0.078], [0.045, 0.044, 0.014])
+    b.ball(ink, [s * 0.474, 0.282, 0.011], [0.367, 0.686, 0.068], [0, 0, -s * 52], 30)
+    b.ball(tips, [s * 0.447, 0.265, 0.029], [0.316, 0.614, 0.064], [0, 0, -s * 52], 28)
+    b.ball(gold, [s * 0.342, 0.197, 0.047], [0.217, 0.451, 0.055], [0, 0, -s * 55], 22)
+    b.ball(cream, [s * 0.324, 0.182, 0.062], [0.104, 0.33, 0.044], [0, 0, -s * 55], 18)
+    for (const [x, y, r] of [
+      [0.69, 0.705, 0.036],
+      [0.798, 0.693, 0.042],
+      [0.893, 0.644, 0.049],
+      [0.961, 0.563, 0.052],
+      [0.992, 0.471, 0.033],
+      [0.735, 0.402, 0.086],
+      [0.828, 0.289, 0.05],
+    ]) {
+      b.ball(cream, [s * x, y, 0.074], [r, r, 0.019], identity, 12)
+    }
+    for (const [x, y] of [
+      [0.271, -0.535],
+      [0.36, -0.59],
+      [0.46, -0.608],
+      [0.556, -0.591],
+      [0.637, -0.552],
+    ]) {
+      b.ball(cream, [s * x, y, 0.031], [0.023, 0.023, 0.015], identity, 10)
+    }
+  }
+}
 export function propAnimal(b: Builder, a: Actor) {
+  if (a.kind === 'butterfly') return butterfly(b)
   const bee = a.kind === 'bee',
-    butterfly = a.kind === 'butterfly',
     whale = a.kind === 'whale',
     fish = a.kind === 'fish',
     dino = a.kind === 'dinosaur'
@@ -158,67 +235,34 @@ export function propAnimal(b: Builder, a: Actor) {
     gold = b.mat('Gold', '#f6991b')
   const body = b.mat(
     'Body',
-    whale
-      ? '#3676ab'
-      : bee
-        ? '#ffc137'
-        : dino
-          ? '#6dab4a'
-          : fish
-            ? '#fa6f2b'
-            : butterfly
-              ? '#2b2959'
-              : '#387dba',
+    whale ? '#3676ab' : bee ? '#ffc137' : dino ? '#6dab4a' : fish ? '#fa6f2b' : '#387dba',
     fish ? 'Gloss' : 'Felt',
   )
-  const feather = b.mat(
-    'Tips',
-    butterfly ? '#e46331' : bee ? '#b4e4ee' : dino ? '#fdab47' : fish ? '#edd067' : '#21567c',
-    'Felt',
-  )
+  const feather = b.mat('Tips', bee ? '#b4e4ee' : dino ? '#fdab47' : fish ? '#edd067' : '#21567c', 'Felt')
   const root = b.bone('Body', b.root, p(0, dino ? 0.72 : 0.694, 0), 2)
   b.ball(
     body,
     identity,
-    butterfly
-      ? [0.087, 0.396, 0.119]
-      : whale
-        ? [1.019, 0.551, 0.533]
-        : dino
-          ? [0.597, 0.427, 0.351]
-          : [0.552, 0.381, 0.354],
+    whale ? [1.019, 0.551, 0.533] : dino ? [0.597, 0.427, 0.351] : [0.552, 0.381, 0.354],
     undefined,
     28,
   )
   if (bee) {
     for (let i = -1; i <= 1; i++)
       b.ring(navy, [i * 0.214 - 0.07, 0, 0], 0.346 - Math.abs(i) * 0.022, 0.043, [0, 90, 0])
-  } else if (!butterfly)
-    b.ball(cream, [0.055, -0.146, 0.019], whale ? [0.884, 0.431, 0.515] : [0.444, 0.263, 0.322])
-  const head = b.bone(
-    'Head',
-    root,
-    p(butterfly ? 0 : dino ? 0.551 : whale ? 0.399 : 0.345, butterfly ? 0.366 : dino ? 0.567 : 0.125, 0.036),
-    3,
-  )
-  if (!fish && !whale) b.ball(body, identity, butterfly ? 0.114 : dino ? 0.437 : 0.37)
+  } else b.ball(cream, [0.055, -0.146, 0.019], whale ? [0.884, 0.431, 0.515] : [0.444, 0.263, 0.322])
+  const head = b.bone('Head', root, p(dino ? 0.551 : whale ? 0.399 : 0.345, dino ? 0.567 : 0.125, 0.036), 3)
+  if (!fish && !whale) b.ball(body, identity, dino ? 0.437 : 0.37)
   if (dino) b.ball(body, [0.195, -0.052, 0.075], [0.346, 0.227, 0.355])
   for (const s of [-1, 1]) {
-    const eye = b.bone(
-      'Eye ' + s,
-      head,
-      p(butterfly ? 0.023 : 0.175, 0.057, s * (butterfly ? 0.085 : whale ? 0.447 : dino ? 0.333 : 0.293)),
-      5,
-      s,
-    )
-    const scale = butterfly ? 0.5 : 1
-    b.at(eye).ball(navy, identity, 0.069 * scale)
-    b.ball(cream, [0.017, 0.021 * scale, 0.054 * s * scale], 0.02 * scale, undefined, 9)
-    if (bee || butterfly) {
+    const eye = b.bone('Eye ' + s, head, p(0.175, 0.057, s * (whale ? 0.447 : dino ? 0.333 : 0.293)), 5, s)
+    b.at(eye).ball(navy, identity, 0.069)
+    b.ball(cream, [0.017, 0.021, 0.054 * s], 0.02, undefined, 9)
+    if (bee) {
       b.at(head).line(
         navy,
         [
-          [0, butterfly ? 0 : 0.283, s * 0.09],
+          [0, 0.283, s * 0.09],
           [0.088, 0.426, s * 0.182],
           [0.171, 0.493, s * 0.2],
         ],
@@ -227,20 +271,15 @@ export function propAnimal(b: Builder, a: Actor) {
       b.ball(navy, [0.171, 0.493, s * 0.2], 0.032)
     }
     if (!dino) {
-      const flap = bee || butterfly || a.kind === 'bird'
+      const flap = bee || a.kind === 'bird'
       b.bone('Wing ' + s, root, p(0, 0.048, s * 0.237, 0, s * 34, s * 22), flap ? 19 : 22, s, 0)
-      const size = butterfly ? 0.805 : 0.451
+      const size = 0.451
       b.ball(
         feather,
         [s * size * 0.33, flap ? 0.29 : -0.19, s * 0.162],
         [size * 0.52, size, 0.087],
         [s * 22, 0, -s * 38],
       )
-      if (butterfly) {
-        b.ball(gold, [s * 0.307, 0.204, 0.04], [0.317, 0.537, 0.068], [0, 0, -s * 44])
-        b.ball(feather, [s * 0.369, -0.426, 0], [0.342, 0.28, 0.093])
-        b.ball(cream, [s * 0.46, -0.469, 0.085], 0.085)
-      }
     } else {
       const leg = b.bone('Leg ' + s, root, p(0, -0.124, s * 0.224), 11, s)
       b.capsule(body, [0, -0.18, 0], [0.289, 0.301, 0.291])
@@ -250,7 +289,7 @@ export function propAnimal(b: Builder, a: Actor) {
       b.capsule(body, [0.061, -0.054, 0], [0.107, 0.173, 0.107], [0, 0, 32])
     }
   }
-  if (!bee && !butterfly) {
+  if (!bee) {
     b.bone('Tail', root, p(whale ? -0.83 : -0.444, 0, 0), 7)
     b.tube(body, [-0.273, 0.057, 0], 0.031, whale ? 0.325 : 0.214, 0.763, [0, 0, 76])
     if (whale || fish) {

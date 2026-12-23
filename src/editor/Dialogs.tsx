@@ -547,7 +547,16 @@ function Files() {
   return (
     <Dialog title={video ? 'Video ready' : 'Rig ready'} icon={CheckCircle2} className="files-dialog">
       <div className="dialog-body files-body">
-        {video && <video src={video.url} controls preload="metadata" playsInline />}
+        {video && (
+          <video
+            key={video.url}
+            aria-label={report?.title || video.filename}
+            src={video.url}
+            controls
+            preload="metadata"
+            playsInline
+          />
+        )}
         <div className="file-list">
           {report && (
             <>
@@ -617,7 +626,7 @@ function Files() {
         {files[0] && (
           <a
             className="button primary"
-            href={(video ?? files[0]).url}
+            href={'/download/' + (video ?? files[0]).url.split('/')[2]}
             download={(video ?? files[0]).filename}
           >
             <Download size={15} />

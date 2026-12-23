@@ -12,6 +12,9 @@ layout(location=0) in vec3 vertex;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 data;
 uniform sampler2D bones;
+uniform sampler2D paint;
+uniform vec3 eye;
+uniform int mode;
 uniform mat4 vp;
 uniform mat4 lightVP;
 uniform float time;
@@ -19,6 +22,7 @@ out vec3 N;
 out vec3 P;
 out vec3 rest;
 out vec3 lpos;
+out vec2 stagePoint;
 out float shade;
 flat out int material;
 flat out int joint;
@@ -33,7 +37,18 @@ void main(){
   rest=vertex;
   shade=data.z;
   material=int(data.y+.5);
-  gl_Position=vp*vec4(P,1.);
+  vec3 position=P;
+  if(mode==1 && texelFetch(paint,ivec2(1,material),0).w< -1.5){
+    // Orthographic characters sit on a shallow stage. Compress the set
+    // behind them toward a common horizon, so its layers pan at different
+    // speeds without changing the silhouette of a single foreground rig.
+    float layer=1./(1.+max(0.,-P.z)*.30);
+    position.x=mix(eye.x,P.x,layer);
+    position.yz*=layer;
+    position.y-=position.z*.148;
+  }
+  gl_Position=vp*vec4(position,1.);
+  stagePoint=position.xy;
   lpos=(lightVP*vec4(P+N*.0055,1.)).xyz*.5+.5;
 }`
 const paper = `
@@ -61,6 +76,7 @@ in vec3 N;
 in vec3 P;
 in vec3 rest;
 in vec3 lpos;
+in vec2 stagePoint;
 in float shade;
 flat in int material;
 flat in int joint;
@@ -78,6 +94,8 @@ uniform int style;
 uniform int mode;
 uniform int pick;
 uniform int selected;
+uniform int contactCount;
+uniform vec4 contact[12];
 out vec4 color;
 float vis(vec3 n){
   if(mode==1 || lpos.x<=0. || lpos.x>=1. || lpos.y<=0. || lpos.y>=1. || lpos.z>=1.)return 1.;
@@ -167,7 +185,18 @@ void main(){
   if(mode==1){
     float bands=ndl<.0?.86:ndl<.6?.96:1.075;
     float layer=smoothstep(33.,55.,d);
-    lit=mix(albedo*bands,fogColor,.025+layer*.32);
+    vec3 paintLight=vec3(.76*lighting.y)+.24*lighting.x*lightTint;
+    lit=mix(albedo*bands*paintLight,fogColor,min(.86,.025+layer*.37*lighting.z));
+    if(attr.w< -1.5 && P.y<.145){
+      float shade=0.;
+      for(int i=0;i<12;i++){
+        if(i>=contactCount)break;
+        vec4 shadow=contact[i];
+        vec2 q=(stagePoint-shadow.xy)*vec2(1.,5.5)/shadow.z;
+        shade=max(shade,(1.-smoothstep(.38,1.,dot(q,q)))*shadow.w);
+      }
+      lit*=vec3(1.)-vec3(.38,.405,.255)*shade;
+    }
     if(style==3)lit=lit*.87+vec3(.151,.134,.141);
     if(style==4)lit=vec3(dot(lit,vec3(.213,.715,.072)))*vec3(1.04,1.01,.98);
     if(kind==10)lit=albedo;
@@ -214,7 +243,14 @@ float hash(vec2 v){
 vec3 sky(vec2 p){
   float height=(p.y-.5)*lens.z+skyInfo.x;
   vec3 c=mix(sky2,sky1,smoothstep(-.072,.254,height));
-  if(skyInfo.y>.5){
+  if(skyInfo.y>1.5){
+    vec2 sun=vec2(.73-skyInfo.z*.004,.675-skyInfo.x*.7);
+    float d=length((p-sun)*vec2(px.y/px.x,1.));
+    vec3 horizon=mix(vec3(1.,.67,.44),vec3(.99,.44,.396),smoothstep(-.086,.12,height));
+    horizon=mix(horizon,sky1,smoothstep(.064,.307,height));
+    c=mix(horizon,vec3(1.,.872,.532),.63*exp(-d*6.9));
+    if(skyInfo.y<2.5)c=mix(c,vec3(1.,.963,.714),1.-smoothstep(.077,.078+px.y,d));
+  }else if(skyInfo.y>.5){
     vec2 star=(p-.5)*vec2(1.,px.x/px.y)*61.+vec2(skyInfo.z*1.2,0.);
     float n=hash(floor(star));
     float point=1.-smoothstep(0.,.115,length(fract(star)-.5));

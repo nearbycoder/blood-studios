@@ -248,7 +248,9 @@ export class Builder {
           f.roughness,
           f.detail,
           this.lookup.get(m.owner)! + 1,
-          art,
+          // A negative layer never samples the artwork sheets. Reserve a
+          // separate tag for scenery so the flat camera can give it depth.
+          actor?.kind === 'world' ? -2 : art,
         ],
         i * 8,
       )

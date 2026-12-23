@@ -58,7 +58,7 @@ The studio code is MIT licensed. The optional voices and models have their own t
 
 ### Direct an agent
 
-The **Agents** panel gives you a ready-to-copy MCP server configuration. An agent can create, inspect, revise, branch, preview and export projects with the app closed. With a window open, it can also operate the current editor, including the time cursor, workspace, selection, camera and rig controls. Try the [external client example](examples/make-short.mjs) with `node examples/make-short.mjs`. It builds a film from structured data and renders an MP4 without a writing model.
+The **Agents** panel gives you a ready-to-copy MCP server configuration. An agent can create, inspect, revise, branch, preview and export projects with the app closed. With a window open, it can also operate the current editor, prepare a prompt for review and open a finished film with its download button. Try the [external client example](examples/make-short.mjs) with `node examples/make-short.mjs`. It builds a film from structured data and renders an MP4 without a writing model.
 
 Read the [agent guide](docs/agents.md) for the 16 tools, example prompts, revision handling and the live editor bridge.
 
@@ -96,6 +96,12 @@ npm run studio -- help
 ![Night Mail, a 2D film built from layers with independent pivots](docs/night-mail.png)
 
 [The Apple Tree](examples/the-apple-tree.blood.json) follows Silas Bell, a fictional orchard keeper, and distinguishes his damaged apple tree from the [Washington cherry tree legend documented by Mount Vernon](https://www.mountvernon.org/library/digitalhistory/digital-encyclopedia/article/cherry-tree-myth). [Night Mail](examples/night-mail.blood.json) follows an owl delivering the sunrise. Both projects are editable without network access.
+
+### Choosing a set
+
+The same rig can move between environments. Set a default under **Advanced → Scene → Art direction**, or switch on **Only this shot** for a single scene. The two camera projections share the same joint animation. In 2D, the foreground stays orthographic while distant scenery moves more slowly with the camera.
+
+![The robot on all twelve sets in 2D, from the orchard to outer space](docs/sets.jpg)
 
 ## Development
 

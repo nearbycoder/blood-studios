@@ -4,16 +4,16 @@ Six local runs on December 23, 2026 finished below the **180-second target**. Ea
 
 | Film | Run 1 | Run 2 | Run 3 | Median | Frames in each MP4 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 90 s, 3D | 36.69 s | 36.74 s | 36.64 s | **36.69 s** | 2,160 |
-| 120 s, mixed | 50.09 s | 49.84 s | 49.77 s | **49.84 s** | 2,880 |
+| 90 s, 3D | 37.01 s | 38.87 s | 37.01 s | **37.01 s** | 2,160 |
+| 120 s, mixed | 49.87 s | 52.58 s | 49.80 s | **49.87 s** | 2,880 |
 
 The first prompt asks for a fox helping a rabbit with a lantern. The second follows a robot and a honeybee growing a sunflower on the Moon. Both use Story mode, the Storybook look, a fixed seed of 41 and 1080 × 1920 at 24 fps. Each run regenerates the narration and renders every frame. FFprobe checks the H.264 stream, dimensions, frame count and full-duration AAC audio.
 
 | Median stage time | 90 s | 120 s |
 | --- | ---: | ---: |
-| Writing, casting, planning and rigging | 23.26 s | 34.56 s |
-| Recording, aligning and mixing audio | 3.39 s | 3.73 s |
-| Rendering, encoding, verification and output | 10.06 s | 11.61 s |
+| Writing, casting, planning and rigging | 23.38 s | 34.55 s |
+| Recording, aligning and mixing audio | 3.29 s | 3.72 s |
+| Rendering, encoding, verification and output | 10.37 s | 11.60 s |
 
 Stages have independent medians and can add up to a slightly different number from the median wall time. Most time went into local writing. An agent-supplied storyboard skips that work. For revisions, speech caches let a material or camera change reuse existing takes.
 

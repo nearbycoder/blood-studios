@@ -101,6 +101,11 @@ export function mountHistory(app: Express) {
         .slice(0, 60),
     )
   })
+  app.get('/api/exports/:name', (req, res) => {
+    const entry = findExport(req.params.name)
+    if (!entry) return res.status(404).json({ error: 'Export unavailable.' })
+    res.json(entry)
+  })
   app.get('/watch/:name', (req, res) => {
     const entry = findExport(req.params.name)
     if (!entry?.report) return res.status(404).send('Video export unavailable.')

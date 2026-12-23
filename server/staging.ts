@@ -28,6 +28,8 @@ export type Beat = {
   lens: string
   text: string
   name?: string
+  // Fraction of the line at which the lead changes into its partner.
+  changeAt?: number
 }
 export type Plan = {
   title: string
@@ -183,10 +185,19 @@ function frame(
 ): [Camera, Camera] {
   const face = actors.includes(focus.a.kind),
     d = focus.d
-  const width = d.width + (other ? other.d.width + 0.23 : 0)
   const both = [focus, ...(other ? [other] : [])]
-  const high = Math.max(...both.map((x) => x.center.y + x.d.height / 2)) + (action === 'Jump' ? 0.57 : 0)
-  const low = Math.min(...both.map((x) => x.center.y - x.d.height / 2))
+  // Include the full travel of the shot. A close framing on a face may
+  // intentionally crop the feet, but a flying creature needs room to flap.
+  function bounds(t: number) {
+    const left = Math.min(...both.map((x) => x.center.x + t * x.delta.x - x.d.width / 2))
+    const right = Math.max(...both.map((x) => x.center.x + t * x.delta.x + x.d.width / 2))
+    return { x: (left + right) / 2, width: right - left }
+  }
+  const width = Math.max(bounds(0).width, bounds(1).width)
+  const high =
+    Math.max(...both.map((x) => x.center.y + x.d.height / 2 + (x.d.flies ? 0.18 : 0))) +
+    (action === 'Jump' ? 0.74 : 0)
+  const low = Math.min(...both.map((x) => x.center.y - x.d.height / 2 - (x.d.flies ? 0.18 : 0)))
   const center = (high + low) / 2 + 0.055 * (high - low)
   const depth = Math.max(...both.map((x) => x.d.depth))
   // A 36° vertical FOV gives a frame height of 2r tan(18°).
@@ -194,10 +205,14 @@ function frame(
     Math.max((w * 1.12) / aspect, h * 1.26, 0.64) / 0.64984 + (flat ? 0 : depth * 0.32)
   const wide = distance(width, high - low, depth),
     solo = distance(d.width, d.height, d.depth)
-  const close = face ? Math.max(3.58, solo * 0.66) : solo * 0.86
+  const close = face
+    ? Math.max(3.58, solo * 0.69)
+    : d.flies
+      ? distance(d.width + 0.105, d.height + 0.36, d.depth)
+      : solo
   const direction = flat ? 0 : sign
   const group = (t: number, yaw: number, pitch: number, z: number) => {
-    const x = other ? 0 : focus.center.x + focus.delta.x * t
+    const x = bounds(t).x
     const y = other ? center : center + focus.delta.y * t
     return cam(x, y, 0, yaw * direction, flat ? 0 : pitch, wide * z)
   }
@@ -254,7 +269,7 @@ export function buildFilm(brief: Brief, plan: Plan): Project {
     minimum = Math.ceil(brief.fps * 0.16)
   let at = 0,
     used = 0
-  beats.forEach(({ focus, partner, action, lens, text, name }, i) => {
+  beats.forEach(({ focus, partner, action, lens, text, name, changeAt }, i) => {
     const flat = brief.medium === '2D' || (brief.medium === 'Mixed' && i % 3 === 1)
     used += weights[i]
     const end =
@@ -262,12 +277,14 @@ export function buildFilm(brief: Brief, plan: Plan): Project {
         ? frames
         : clamp(Math.round((used / all) * frames), at + minimum, frames - (beats.length - i - 1) * minimum)
     const seconds = (end - at) / brief.fps
-    const pair = partner !== undefined && focus !== partner && action !== 'Launch' && lens !== 'close'
+    const changing = changeAt !== undefined && focus !== partner && partner !== undefined && end - at >= 8
+    const pair =
+      changing || (partner !== undefined && focus !== partner && action !== 'Launch' && lens !== 'close')
     const side = pair ? (focus < partner! ? 1 : -1) : i % 2 === 0 ? 1 : -1
     const main = position(
       cast[focus],
       dims[focus],
-      pair ? -side * (dims[partner!].width + 0.19) * 0.5 : 0,
+      pair && !changing ? -side * (dims[partner!].width + 0.19) * 0.5 : 0,
       side,
       flat,
       action,
@@ -278,7 +295,7 @@ export function buildFilm(brief: Brief, plan: Plan): Project {
       ? position(
           cast[partner!],
           dims[partner!],
-          side * (main.d.width + 0.19) * 0.5,
+          changing ? 0 : side * (main.d.width + 0.19) * 0.5,
           -side,
           flat,
           cast[partner!].motion,
@@ -287,7 +304,16 @@ export function buildFilm(brief: Brief, plan: Plan): Project {
           true,
         )
       : undefined
-    const [from, to] = frame(main, other, lens, flat, side, ratioValue(p.ratio), i, action)
+    const [from, to] = frame(
+      main,
+      other,
+      changing ? 'wide' : lens,
+      flat,
+      side,
+      ratioValue(p.ratio),
+      i,
+      action,
+    )
     const hidden = cast.filter((a) => a !== main.a && a !== other?.a).map((a) => a.id)
     const actions: Shot['actions'] = { [main.a.id]: action }
     if (other && actors.includes(other.a.kind))
@@ -295,6 +321,33 @@ export function buildFilm(brief: Brief, plan: Plan): Project {
     const record = ({ a, first, last }: Position) => {
       const track = (p.tracks[a.id] ??= [])
       if (!track.length) a.pose = [...first]
+      if (changing) {
+        // Key both objects, so the transformation can be retimed, restyled
+        // or exported to another editor like any hand-authored transition.
+        const cut = clamp(Math.round((end - at) * changeAt) + at, at + 3, end - 4)
+        const leave = Math.max(at + 1, cut - Math.round(brief.fps * 0.32))
+        const enter = Math.min(end - 2, cut + Math.round(brief.fps * 0.45))
+        const poseAt = (f: number, hidden = false) => {
+          const u = (f - at) / (end - 1 - at)
+          return first.map((v, j) => (hidden && j >= 6 ? 0.0001 : v + (last[j] - v) * u)) as Pose
+        }
+        const incoming = a === other?.a
+        track.push(
+          { time: at / brief.fps, pose: poseAt(at, incoming), ease: 'Smooth' },
+          {
+            time: (incoming ? cut - 1 : leave) / brief.fps,
+            pose: poseAt(incoming ? cut - 1 : leave, incoming),
+            ease: incoming ? 'Overshoot' : 'Ease in',
+          },
+          {
+            time: (incoming ? enter : cut) / brief.fps,
+            pose: poseAt(incoming ? enter : cut, !incoming),
+            ease: 'Smooth',
+          },
+          { time: (end - 1) / brief.fps, pose: poseAt(end - 1, !incoming), ease: 'Hold' },
+        )
+        return
+      }
       track.push(
         { time: at / brief.fps, pose: first, ease: 'Smooth' },
         { time: (end - 1) / brief.fps, pose: last, ease: 'Hold' },
