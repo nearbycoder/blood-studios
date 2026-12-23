@@ -1,0 +1,47 @@
+{
+  "title": "A Light for Luna",
+  "set": "Moon",
+  "look": "Storybook",
+  "ratio": "9:16",
+  "fps": 24,
+  "engine": "auto",
+  "voice": "amelia",
+  "music": "Orbit",
+  "cast": [
+    {"kind": "robot", "id": "luna", "name": "Luna", "motion": "Idle", "position": [-0.37, 0, 0]},
+    {
+      "kind": "art", "id": "spark", "name": "North star", "motion": "Still",
+      "art": {
+        "tool": "Vector", "color": "#fff4ac", "width": 0.7, "height": 0.93,
+        "pivot": [0.5, 0.5], "viewBox": [100, 100],
+        "paths": [
+          {"d": "M50 0 Q56 45 100 50 Q56 54 50 100 Q44 54 0 50 Q44 45 50 0 Z", "fill": "#fff9c1", "end": "#ffab43"},
+          {"d": "M49 21 Q51 45 73 50 Q51 55 49 79 Q47 55 27 50 Q47 45 49 21 Z", "fill": "#fffdf1"}
+        ]
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Lost and found", "mode": "3D", "seconds": 4,
+      "text": "On the Moon, Luna found a star with stage fright.",
+      "actions": {"luna": "Look up"},
+      "from": [0, 1.55, 0, -13, 5, 7.8, 36, 0],
+      "to": [0, 1.56, 0, 2, 3, 6.2, 36, 0]
+    },
+    {
+      "name": "The first fan", "mode": "2D", "seconds": 4,
+      "text": "She waved. One fan was all it needed.",
+      "actions": {"luna": "Wave"},
+      "from": [0, 1.65, 0, 0, 0, 7.2, 36, 0],
+      "to": [0, 1.86, 0, 0, 0, 8, 36, 0]
+    }
+  ],
+  "keys": [
+    {"target": "spark", "time": 0, "pose": [0.66, 0.47, 0.4, 0, 0, -13, 0.36, 0.36, 1], "ease": "Smooth"},
+    {"target": "spark", "time": 3.9, "pose": [0.62, 1.81, 0.4, 0, 0, 7, 0.54, 0.54, 1]},
+    {"target": "spark", "time": 5, "pose": [0.62, 1.82, 0.4, 0, 0, -4, 0.47, 0.47, 1], "ease": "Overshoot"},
+    {"target": "spark", "time": 6.1, "pose": [0.65, 2.57, 0.4, 0, 0, 90, 1.1, 1.1, 1]},
+    {"target": "spark", "time": 8, "pose": [0.6, 2.87, 0.4, 0, 0, 185, 1.16, 1.16, 1]}
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "blood-studios",
+  "version": "0.1.0",
+  "description": "Local prompt-to-animation studio for rigged 2D and 3D shorts, powered by Blood.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nearbycoder/blood-studios.git"
+  },
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "dev": "tsx server/index.ts --dev",
+    "setup": "bash scripts/setup.sh",
+    "doctor": "tsx scripts/doctor.ts",
+    "start": "tsx server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "engine": "bash scripts/build-engine.sh",
+    "build": "npm run typecheck && vite build",
+    "test": "tsx --test tests/*.test.ts",
+    "studio": "tsx server/cli.ts",
+    "bench": "tsx server/cli.ts bench",
+    "test:ui": "tsx tests/workflow.ts",
+    "mcp": "node scripts/mcp.mjs",
+    "library": "tsx scripts/library.ts",
+    "test:agents": "tsx tests/agents.ts",
+    "test:live": "tsx tests/agents.ts --live",
+    "examples": "tsx scripts/examples.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@napi-rs/canvas": "^1.2.1",
+    "express": "^5.3.0",
+    "koffi": "^3.5.1",
+    "lucide-react": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

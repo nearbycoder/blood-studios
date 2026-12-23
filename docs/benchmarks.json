@@ -1,0 +1,308 @@
+[
+  {
+    "run": 1,
+    "title": "The Fox and the False Light",
+    "brief": {
+      "prompt": "A small red fox finds a lantern in the forest and follows its light to help a lost rabbit. Give the ending a surprising twist.",
+      "seconds": 90,
+      "medium": "3D",
+      "look": "Storybook",
+      "format": "Story",
+      "voice": "auto",
+      "engine": "neutts",
+      "seed": 41,
+      "ratio": "9:16",
+      "fps": 24
+    },
+    "wall": 36.69312730199999,
+    "options": {
+      "size": 1080,
+      "encoder": "auto",
+      "cold": true
+    },
+    "report": {
+      "projectId": "28f3bd44-2b8",
+      "title": "The Fox and the False Light",
+      "seconds": 90,
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "frames": 2160,
+      "renderer": "AMD Radeon 780M Graphics (radeonsi, phoenix, ACO, DRM 3.64, 7.2.7-1-cachyos) · VAAPI",
+      "voice": "neutts",
+      "cast": [
+        "Amelia"
+      ],
+      "elapsed": 36.609196638,
+      "render": 10.163416643,
+      "audio": 3.2702529740000026,
+      "planning": 23.174505380000003,
+      "cacheHits": 0,
+      "notes": []
+    },
+    "scenes": 13,
+    "words": 186,
+    "hardware": {
+      "cpu": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+      "threads": 16,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.10.0"
+    }
+  },
+  {
+    "run": 1,
+    "title": "Sunrise on the Moon",
+    "brief": {
+      "prompt": "A little robot and a honeybee try to grow the first sunflower on the Moon. Tell a story with an unexpected ending.",
+      "seconds": 120,
+      "medium": "Mixed",
+      "look": "Storybook",
+      "format": "Story",
+      "voice": "auto",
+      "engine": "neutts",
+      "seed": 41,
+      "ratio": "9:16",
+      "fps": 24
+    },
+    "wall": 50.085751573,
+    "options": {
+      "size": 1080,
+      "encoder": "auto",
+      "cold": true
+    },
+    "report": {
+      "projectId": "7be95e64-8ad",
+      "title": "Sunrise on the Moon",
+      "seconds": 120,
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "frames": 2880,
+      "renderer": "AMD Radeon 780M Graphics (radeonsi, phoenix, ACO, DRM 3.64, 7.2.7-1-cachyos) · VAAPI",
+      "voice": "neutts",
+      "cast": [
+        "Amelia"
+      ],
+      "elapsed": 50.07743678200001,
+      "render": 11.749753454999999,
+      "audio": 3.763158896000008,
+      "planning": 34.56369915300001,
+      "cacheHits": 0,
+      "notes": []
+    },
+    "scenes": 18,
+    "words": 194,
+    "hardware": {
+      "cpu": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+      "threads": 16,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.10.0"
+    }
+  },
+  {
+    "run": 2,
+    "title": "The Fox and the False Light",
+    "brief": {
+      "prompt": "A small red fox finds a lantern in the forest and follows its light to help a lost rabbit. Give the ending a surprising twist.",
+      "seconds": 90,
+      "medium": "3D",
+      "look": "Storybook",
+      "format": "Story",
+      "voice": "auto",
+      "engine": "neutts",
+      "seed": 41,
+      "ratio": "9:16",
+      "fps": 24
+    },
+    "wall": 36.741433369000006,
+    "options": {
+      "size": 1080,
+      "encoder": "auto",
+      "cold": true
+    },
+    "report": {
+      "projectId": "601b961a-80e",
+      "title": "The Fox and the False Light",
+      "seconds": 90,
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "frames": 2160,
+      "renderer": "AMD Radeon 780M Graphics (radeonsi, phoenix, ACO, DRM 3.64, 7.2.7-1-cachyos) · VAAPI",
+      "voice": "neutts",
+      "cast": [
+        "Amelia"
+      ],
+      "elapsed": 36.73205571999999,
+      "render": 10.063356179999987,
+      "audio": 3.393879065999994,
+      "planning": 23.274098406999997,
+      "cacheHits": 0,
+      "notes": []
+    },
+    "scenes": 13,
+    "words": 186,
+    "hardware": {
+      "cpu": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+      "threads": 16,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.10.0"
+    }
+  },
+  {
+    "run": 2,
+    "title": "Sunrise on the Moon",
+    "brief": {
+      "prompt": "A little robot and a honeybee try to grow the first sunflower on the Moon. Tell a story with an unexpected ending.",
+      "seconds": 120,
+      "medium": "Mixed",
+      "look": "Storybook",
+      "format": "Story",
+      "voice": "auto",
+      "engine": "neutts",
+      "seed": 41,
+      "ratio": "9:16",
+      "fps": 24
+    },
+    "wall": 49.839098785,
+    "options": {
+      "size": 1080,
+      "encoder": "auto",
+      "cold": true
+    },
+    "report": {
+      "projectId": "79efdc5f-7ee",
+      "title": "Sunrise on the Moon",
+      "seconds": 120,
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "frames": 2880,
+      "renderer": "AMD Radeon 780M Graphics (radeonsi, phoenix, ACO, DRM 3.64, 7.2.7-1-cachyos) · VAAPI",
+      "voice": "neutts",
+      "cast": [
+        "Amelia"
+      ],
+      "elapsed": 49.830405371999994,
+      "render": 11.597854796999979,
+      "audio": 3.648570456000016,
+      "planning": 34.58322688399999,
+      "cacheHits": 0,
+      "notes": []
+    },
+    "scenes": 18,
+    "words": 194,
+    "hardware": {
+      "cpu": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+      "threads": 16,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.10.0"
+    }
+  },
+  {
+    "run": 3,
+    "title": "The Fox and the False Light",
+    "brief": {
+      "prompt": "A small red fox finds a lantern in the forest and follows its light to help a lost rabbit. Give the ending a surprising twist.",
+      "seconds": 90,
+      "medium": "3D",
+      "look": "Storybook",
+      "format": "Story",
+      "voice": "auto",
+      "engine": "neutts",
+      "seed": 41,
+      "ratio": "9:16",
+      "fps": 24
+    },
+    "wall": 36.64042968600002,
+    "options": {
+      "size": 1080,
+      "encoder": "auto",
+      "cold": true
+    },
+    "report": {
+      "projectId": "1b045a86-722",
+      "title": "The Fox and the False Light",
+      "seconds": 90,
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "frames": 2160,
+      "renderer": "AMD Radeon 780M Graphics (radeonsi, phoenix, ACO, DRM 3.64, 7.2.7-1-cachyos) · VAAPI",
+      "voice": "neutts",
+      "cast": [
+        "Amelia"
+      ],
+      "elapsed": 36.632261861999986,
+      "render": 9.986072806000012,
+      "audio": 3.3896713020000027,
+      "planning": 23.255696664999995,
+      "cacheHits": 0,
+      "notes": []
+    },
+    "scenes": 13,
+    "words": 186,
+    "hardware": {
+      "cpu": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+      "threads": 16,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.10.0"
+    }
+  },
+  {
+    "run": 3,
+    "title": "Sunrise on the Moon",
+    "brief": {
+      "prompt": "A little robot and a honeybee try to grow the first sunflower on the Moon. Tell a story with an unexpected ending.",
+      "seconds": 120,
+      "medium": "Mixed",
+      "look": "Storybook",
+      "format": "Story",
+      "voice": "auto",
+      "engine": "neutts",
+      "seed": 41,
+      "ratio": "9:16",
+      "fps": 24
+    },
+    "wall": 49.771676068,
+    "options": {
+      "size": 1080,
+      "encoder": "auto",
+      "cold": true
+    },
+    "report": {
+      "projectId": "cbf5288d-2cd",
+      "title": "Sunrise on the Moon",
+      "seconds": 120,
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "frames": 2880,
+      "renderer": "AMD Radeon 780M Graphics (radeonsi, phoenix, ACO, DRM 3.64, 7.2.7-1-cachyos) · VAAPI",
+      "voice": "neutts",
+      "cast": [
+        "Amelia"
+      ],
+      "elapsed": 49.763775378999966,
+      "render": 11.61405073399999,
+      "audio": 3.7306197120000144,
+      "planning": 34.41840782199998,
+      "cacheHits": 0,
+      "notes": []
+    },
+    "scenes": 18,
+    "words": 194,
+    "hardware": {
+      "cpu": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+      "threads": 16,
+      "os": "linux",
+      "arch": "x64",
+      "node": "v26.10.0"
+    }
+  }
+]

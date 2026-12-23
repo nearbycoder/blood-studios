@@ -1,0 +1,108 @@
+namespace engine
+
+// All times are in seconds and all Euler angles in degrees. The editor and
+// the headless renderer run this exact module. Row offsets are in floats.
+priv fn saturate(x: f32) -> f32 { std.num.clamp(x, 0.0, 1.0) }
+
+priv fn smooth(x: f32) -> f32 {
+    let t = saturate(x)
+    t * t * (3.0 - 2.0 * t)
+}
+
+priv fn ramp(a: f32, b: f32, x: f32) -> f32 { smooth((x - a) / (b - a)) }
+
+@export("stage_ease")
+pub fn stage_ease(kind: u32, progress: f32) -> f32 { ease(kind, progress) }
+
+pub fn ease(kind: u32, progress: f32) -> f32 {
+    let t = saturate(progress)
+    match kind {
+        0 => t,
+        1 => smooth(t),
+        2 => if t >= 1.0 { 1.0 } else { 0.0 },
+        3 => t * t * t,
+        4 => 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t),
+        5 => {
+            let r = t - 1.0
+            1.0 + r * r * (2.70158 * r + 1.70158)
+        },
+        _ => t,
+    }
+}
+
+// Interpolate one packed TRS curve. A key is time, easing, then 9 channels.
+// The caller has stored an identity pose for unkeyed child offsets.
+priv fn curve(keys: [f32], start: u64, count: u64, time: f32, mut out: [f32], dst: u64) {
+    let lo = 0u64
+    let hi = count
+    while lo < hi {
+        let mid = (hi + lo) / 2
+        if keys[start + mid * 11] <= time { lo = mid + 1 } else { hi = mid }
+    }
+    let a = if lo == 0 { start } else { start + (lo - 1) * 11 }
+    let b = if lo >= count { a } else { start + lo * 11 }
+    let span = keys[b] - keys[a]
+    let u = if span > 0.000001 { ease(keys[a + 1].to_u32(), (time - keys[a]) / span) } else { 0.0f32 }
+    for k in 0..9 {
+        let left = keys[a + 2 + k]
+        out[dst + k] = left + (keys[b + 2 + k] - left) * u
+    }
+}
+
+// Compose T * Rz * Ry * Rx * S in column-major order. Parents precede
+// children. Transforming each axis once avoids a temporary matrix per joint.
+priv fn axis(mut m: [f32], p: u64, d: u64, x: f32, y: f32, z: f32, w: f32) {
+    for j in 0..3 {
+        m[d + j] = m[p + j] * x + m[p + j + 4] * y + m[p + j + 8] * z + m[p + j + 12] * w
+    }
+    m[d + 3] = w
+}
+
+priv fn forward(mut m: [f32], p: u64, d: u64, a: [f32], i: u64) {
+    let deg = 0.017453292519943295f32
+    let (sx, cx) = std.f32.sin_cos(a[i + 3] * deg)
+    let (sy, cy) = std.f32.sin_cos(a[i + 4] * deg)
+    let (sz, cz) = std.f32.sin_cos(a[i + 5] * deg)
+    let x = a[i + 6]
+    let y = a[i + 7]
+    let z = a[i + 8]
+    axis(mut m, p, d, cz * cy * x, sz * cy * x, -sy * x, 0.0)
+    axis(mut m, p, d + 4, (cz * sy * sx - sz * cx) * y, (sz * sy * sx + cz * cx) * y, cy * sx * y, 0.0)
+    axis(mut m, p, d + 8, (cz * sy * cx + sz * sx) * z, (sz * sy * cx - cz * sx) * z, cy * cx * z, 0.0)
+    axis(mut m, p, d + 12, a[i], a[i + 1], a[i + 2], 1.0)
+}
+
+// Each node is [parent + 1, role, first key offset, key count, rest TRS,
+// side, phase, reserved]. Controls are sampled per actor and broadcast to
+// its joints by the host. Output matrix 0 is the world origin.
+@export("stage_sample")
+pub fn sample(nodes: [f32], keys: [f32], controls: [f32], time: f32, mut local: [f32], mut world: [f32]) -> i32 {
+    let n = nodes.len() / 16
+    if world.len() < (n + 1) * 16 || local.len() < n * 9 || controls.len() < n * 8 { return -1 }
+    for j in 0..16 { world[j] = if j % 5 == 0 { 1.0 } else { 0.0 } }
+    for k in 0..n {
+        let r = k * 16
+        let dst = k * 9
+        let parent = nodes[r].to_u64()
+        let start = nodes[r + 2].to_u64()
+        let count = nodes[r + 3].to_u64()
+        if parent > k || count > keys.len() / 11 || start > keys.len() - count * 11 { return -2 }
+        if count > 0 {
+            curve(keys, start, count, time, mut local, dst)
+        } else {
+            for j in 0..9 { local[dst + j] = nodes[r + 4 + j] }
+        }
+        perform(mut local, dst, nodes[r + 1].to_u32(), nodes[r + 13], nodes[r + 14], controls, k * 8)
+        if controls[k * 8 + 5] > 0.5 { local[dst + 6] = 0.0; local[dst + 7] = 0.0; local[dst + 8] = 0.0 }
+        forward(mut world, parent * 16, r + 16, local, dst)
+    }
+    0
+}
+
+test "curves clamp, hold, and ease" {
+    assert ease(0, -0.2) == 0.0
+    assert ease(1, 0.25) == 0.15625
+    assert ease(2, 0.999) == 0.0
+    assert ease(2, 1.0) == 1.0
+    assert ease(5, 0.75) > 1.0
+}
