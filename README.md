@@ -120,4 +120,4 @@ Build before browser tests. Install Chrome or Chromium and set `CHROME_PATH` if 
 
 The server binds to loopback. Keep it local. Set `PORT` to change the port, `BLOOD_EXPORT_DIR` for finished files, and `BLOOD_DATA_DIR` for shared projects, jobs and caches. The browser stores working copies in IndexedDB. Save a portable project before clearing site data. The default model, cache, tool and output directories are ignored by Git.
 
-[MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md) · Created in [T3 Code](https://t3.codes).
+[MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md) · Created in [T3 Code](https://t3.codes) · [Buy me a coffee](https://buymeacoffee.com/nearbycoder)
