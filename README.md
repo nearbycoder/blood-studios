@@ -116,7 +116,9 @@ npm run examples     # regenerate the portable sample project files
 npm run library      # regenerate rendered asset and scene thumbnails
 ```
 
-Build before browser tests. Install Chrome or Chromium and set `CHROME_PATH` if detection fails. To rebuild the kernel, install the [Blood toolchain](https://blood-lang.org/) and run `npm run engine`. The included module was built with Blood 0.0.19. Test any changed kernel with `blood check` and `blood test` in `engine/`.
+Build before browser tests. Install Chrome or Chromium and set `CHROME_PATH` if detection fails.
+
+To rebuild the included WebAssembly kernel, install [Blood](https://blood-lang.org/) 0.0.28, the version pinned in [engine/package.blood](engine/package.blood). Run `blood check` and `blood test` in `engine/` after kernel changes, then run `npm run engine` from the repository root to regenerate `public/engine.wasm`.
 
 The server binds to loopback. Keep it local. Set `PORT` to change the port, `BLOOD_EXPORT_DIR` for finished files, and `BLOOD_DATA_DIR` for shared projects, jobs and caches. The browser stores working copies in IndexedDB. Save a portable project before clearing site data. The default model, cache, tool and output directories are ignored by Git.
 
